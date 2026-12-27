@@ -3,32 +3,24 @@
 ## Running
 
 ```sh
-mvn test                  # JUnit 5 and jqwik tests, with a JaCoCo report in target/site/jacoco/
-java scripts/Check.java   # every gate, as CI and the factory run it
+mvn test   # JUnit 5 and jqwik tests
 ```
 
 ## Policy
 
-- Line coverage of the library (measured by JaCoCo) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`assertThrows`) and their messages.
-- Property tests (jqwik `@Property`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+- Tests exercise the public API and assert returned values, thrown exceptions (`assertThrows`) and their messages.
+- Property tests (jqwik `@Property`) check invariants: every `|` in a Markdown row is escaped, and the schema output is deterministic.
+- Tests use no network and no wall clock.
 
-## Tiers
+## Test files
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test class or method
-  with `@Tag("conformance")`; Surefire excludes the tag unless `scripts/Check.java` runs with
-  `FABRICA_CI=1`, while the lint gate always compiles it. The CI `conformance` job sets
-  `FABRICA_CI=1` and runs the full suite. Tools are installed by the optional
-  `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tests skip cleanly (`Assumptions.assumeTrue`) when their tool is missing.
+All tests are in `src/test/java/io/github/trysac/spring_config_docs/`.
 
-## Layout
+- `CliTest.java`: the CLI in process (generates both files, `--check` detects a stale file and writes nothing, missing input and usage errors exit 2, an unwritable target exits 2) and as a separate process: it builds a launcher jar (or uses a packaged jar if one is present in `target/`) and runs it with `java -jar`, checking both files and the exit codes.
+- `JsonSchemaWriterTest.java`: header, nesting of dotted names, type mapping, hints as enums, maps as objects with `additionalProperties`, deprecation flag, merging of a leaf and a parent with the same name, missing types, and deep generic nesting.
+- `MarkdownWriterTest.java`: one section per group, header row, empty default cell, pipe escaping, sorting, deprecation text, non-text defaults, empty metadata and longest-group matching.
+- `MetadataReaderTest.java`: reading groups, properties and hints; empty object; invalid JSON and wrong shapes rejected with the `cannot read metadata: ` prefix; oversized input; missing file and directory; and a real run of the Java compiler with the Spring Boot configuration processor on a sample class, checking the generated metadata.
+- `MarkdownPropertiesTest.java`: jqwik properties for pipe escaping and schema determinism.
+- `Samples.java`: shared metadata JSON used by the tests.
 
-Tests live in `src/test/java/` in the library's package, one `*Test.java` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+There is no `src/test/resources` directory and no golden-file fixtures.
