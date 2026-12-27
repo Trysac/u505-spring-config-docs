@@ -78,11 +78,13 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot</artifactId>
       <version>4.2.1</version>
+      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-configuration-processor</artifactId>
       <version>4.2.1</version>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 
